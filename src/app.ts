@@ -1,17 +1,17 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import prisma from './config/db';
+import apiRoutes from './routes/index';
+import { refresh } from './controllers/auth.controller';
+import { errorHandler } from './middlewares/error.middleware';
 
 const app = express();
 
-// Middlewares
 app.use(cors());
 app.use(express.json());
 
-// Basic health check route
-app.get('/api/health', async (req: Request, res: Response) => {
+app.get('/health', async (_req: Request, res: Response) => {
   try {
-    // Check database connection by querying users count
     const userCount = await prisma.user.count();
     res.status(200).json({
       status: 'success',
@@ -29,12 +29,16 @@ app.get('/api/health', async (req: Request, res: Response) => {
   }
 });
 
-// Fallback route
-app.use('*', (req: Request, res: Response) => {
+app.post('/auth/refresh', refresh);
+
+app.use('/api', apiRoutes);
+app.use('*', (_req: Request, res: Response) => {
   res.status(404).json({
     status: 'error',
     message: 'Route not found'
   });
 });
+
+app.use(errorHandler);
 
 export default app;
