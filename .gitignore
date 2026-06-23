@@ -1,0 +1,14 @@
+# Dependency directories
+node_modules/
+
+# Build directory
+dist/
+
+# Local env files
+.env
+
+# Prisma migrations log or system files
+*.log
+.DS_Store
+
+ASSIGNMENT_SPEC.md

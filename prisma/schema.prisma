@@ -1,0 +1,55 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  password     String
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  jobs         Job[]         @relation("UserJobs")
+  applications Application[] @relation("UserApplications")
+}
+
+model Job {
+  id              String        @id @default(uuid())
+  title           String
+  description     String
+  category        String
+  experienceLevel String
+  salary          Int
+  postedById      String
+  postedBy        User          @relation("UserJobs", fields: [postedById], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  applications    Application[] @relation("JobApplications")
+}
+
+model Application {
+  id        String            @id @default(uuid())
+  jobId     String
+  userId    String
+  status    ApplicationStatus @default(PENDING)
+  appliedAt DateTime          @default(now())
+  job       Job               @relation("JobApplications", fields: [jobId], references: [id], onDelete: Cascade)
+  user      User              @relation("UserApplications", fields: [userId], references: [id], onDelete: Cascade)
+}
