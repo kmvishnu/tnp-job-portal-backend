@@ -3,8 +3,13 @@ import { verifyAccessToken } from '../utils/jwt';
 import { Role } from '@prisma/client';
 
 export const authenticateToken = (req: Request, res: Response, next: NextFunction): void => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  let token = req.cookies?.accessToken;
+
+  // Fallback to Authorization Header if cookie is not present (retains API utility/compatibility)
+  if (!token) {
+    const authHeader = req.headers['authorization'];
+    token = authHeader && authHeader.split(' ')[1];
+  }
 
   if (!token) {
     res.status(401).json({

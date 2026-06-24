@@ -106,3 +106,16 @@ export const refreshAccessToken = async (refreshToken: string) => {
     throw new AppError('Refresh token is invalid or expired', 403);
   }
 };
+
+export const getUserById = async (id: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id },
+  });
+  if (!user) return null;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+};
