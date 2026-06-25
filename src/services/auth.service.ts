@@ -5,13 +5,12 @@ import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '.
 import { Role } from '@prisma/client';
 
 export const registerUser = async (data: any) => {
-  const { name, email, password, role } = data;
+  const { name, email, password } = data;
 
   if (!name || !email || !password) {
     throw new AppError('Name, email, and password are required', 400);
   }
 
-  // Check duplicate
   const existingUser = await prisma.user.findUnique({
     where: { email },
   });
@@ -20,11 +19,9 @@ export const registerUser = async (data: any) => {
     throw new AppError('User with this email already exists', 400);
   }
 
-  // Hash
   const hashedPassword = await bcrypt.hash(password, 10);
-  const userRole = role === 'ADMIN' ? Role.ADMIN : Role.USER;
+  const userRole = Role.USER;
 
-  // Create
   const user = await prisma.user.create({
     data: {
       name,
