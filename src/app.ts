@@ -18,7 +18,7 @@ app.use(
 app.use(cookieParser());
 app.use(express.json());
 
-app.get('/health', async (_req: Request, res: Response) => {
+app.get('/', async (_req: Request, res: Response) => {
   try {
     const userCount = await prisma.user.count();
     res.status(200).json({
